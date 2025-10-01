@@ -1,0 +1,234 @@
+!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Demonstrativo de Produtividade</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Estilos para impressão */
+        @media print {
+            body {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .printable-area {
+                margin: 0;
+                padding: 0;
+                border: none;
+                box-shadow: none;
+                width: 100%;
+                max-width: 100%;
+            }
+            /* Garante que o fundo e as cores sejam impressos */
+            .print-bg-gray-100 {
+                background-color: #f3f4f6 !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex flex-col items-center justify-center p-4 sm:p-6">
+
+    <div class="w-full max-w-4xl mx-auto">
+        <!-- Área do Demonstrativo -->
+        <div id="payslip" class="bg-white rounded-lg shadow-lg overflow-hidden border border-gray-200 printable-area">
+            <header class="bg-gray-50 px-6 py-4 border-b border-gray-200">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h1 class="text-xl font-bold text-gray-800">DEMONSTRATIVO DE PRODUTIVIDADE</h1>
+                        <p class="text-sm text-gray-500">Relatório de Valores a Receber</p>
+                    </div>
+                    <div class="text-right">
+                        <!-- Você pode substituir por uma logo -->
+                         <div class="w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center text-white font-bold text-lg">
+                            P
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <section class="p-6">
+                <!-- Informações do Colaborador -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6 border-b pb-4">
+                    <div>
+                        <label class="block text-xs font-medium text-gray-500">COLABORADOR(A)</label>
+                        <p id="colaborador-nome" class="font-semibold text-gray-800">Nome do Profissional</p>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-500">CÓDIGO</label>
+                        <p id="colaborador-codigo" class="font-semibold text-gray-800">0001</p>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-500">PERÍODO DE APURAÇÃO</label>
+                        <p id="periodo-apuracao" class="font-semibold text-gray-800">01/10/2025 a 31/10/2025</p>
+                    </div>
+                </div>
+
+                <!-- Tabela de Lançamentos -->
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead class="border-b-2 border-gray-300">
+                            <tr>
+                                <th class="text-left py-2 px-3 font-semibold text-gray-600 w-16">Cód.</th>
+                                <th class="text-left py-2 px-3 font-semibold text-gray-600">Descrição</th>
+                                <th class="text-right py-2 px-3 font-semibold text-gray-600 w-24">Referência</th>
+                                <th class="text-right py-2 px-3 font-semibold text-gray-600 w-32 text-green-600">Vencimentos</th>
+                                <th class="text-right py-2 px-3 font-semibold text-gray-600 w-32 text-red-600">Descontos</th>
+                            </tr>
+                        </thead>
+                        <tbody id="lancamentos-body">
+                            <!-- Linhas de lançamento serão inseridas aqui via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Rodapé com Totais -->
+            <footer class="bg-gray-50 px-6 py-4 border-t border-gray-200 print-bg-gray-100">
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div class="md:col-start-2">
+                        <label class="block text-xs font-medium text-gray-500">TOTAL DE VENCIMENTOS</label>
+                        <p id="total-vencimentos" class="font-bold text-lg text-green-600">R$ 0,00</p>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-500">TOTAL DE DESCONTOS</label>
+                        <p id="total-descontos" class="font-bold text-lg text-red-600">R$ 0,00</p>
+                    </div>
+                    <div class="bg-white border rounded-md p-3 text-center">
+                        <label class="block text-xs font-medium text-gray-500">LÍQUIDO A RECEBER</label>
+                        <p id="total-liquido" class="font-bold text-xl text-blue-600">R$ 0,00</p>
+                    </div>
+                </div>
+            </footer>
+        </div>
+
+        <!-- Formulário para Adicionar Itens -->
+        <div class="mt-8 bg-white p-6 rounded-lg shadow-lg border border-gray-200 no-print">
+            <h2 class="text-lg font-bold text-gray-800 mb-4">Adicionar Lançamento</h2>
+            <form id="add-item-form" class="grid grid-cols-1 md:grid-cols-6 gap-4 items-end">
+                <div class="md:col-span-2">
+                    <label for="descricao" class="block text-sm font-medium text-gray-700">Descrição</label>
+                    <input type="text" id="descricao" name="descricao" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500" required>
+                </div>
+                <div>
+                    <label for="referencia" class="block text-sm font-medium text-gray-700">Referência</label>
+                    <input type="text" id="referencia" name="referencia" placeholder="Ex: 10h, 5 un." class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                </div>
+                <div>
+                    <label for="valor" class="block text-sm font-medium text-gray-700">Valor (R$)</label>
+                    <input type="number" step="0.01" id="valor" name="valor" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500" required>
+                </div>
+                <div>
+                    <label for="tipo" class="block text-sm font-medium text-gray-700">Tipo</label>
+                    <select id="tipo" name="tipo" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                        <option value="vencimento">Vencimento</option>
+                        <option value="desconto">Desconto</option>
+                    </select>
+                </div>
+                <button type="submit" class="w-full bg-blue-600 text-white py-2 px-4 rounded-md font-semibold hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                    Adicionar
+                </button>
+            </form>
+        </div>
+        
+        <!-- Botão de Impressão -->
+        <div class="mt-6 text-center no-print">
+            <button onclick="window.print()" class="bg-gray-700 text-white py-2 px-6 rounded-md font-semibold hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500">
+                Imprimir / Salvar PDF
+            </button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const form = document.getElementById('add-item-form');
+            const lancamentosBody = document.getElementById('lancamentos-body');
+            
+            // Elementos de totais
+            const totalVencimentosEl = document.getElementById('total-vencimentos');
+            const totalDescontosEl = document.getElementById('total-descontos');
+            const totalLiquidoEl = document.getElementById('total-liquido');
+
+            let lancamentos = [
+                // Dados de exemplo
+                { id: 101, descricao: 'Projetos Concluídos', referencia: '2 un', valor: 3500.00, tipo: 'vencimento' },
+                { id: 102, descricao: 'Bônus por Meta', referencia: '100%', valor: 1250.50, tipo: 'vencimento' },
+                { id: 103, descricao: 'Horas Extras', referencia: '8 h', valor: 480.00, tipo: 'vencimento' },
+                { id: 901, descricao: 'Adiantamento', referencia: 'N/A', valor: 800.00, tipo: 'desconto' },
+                { id: 902, descricao: 'Taxa de Plataforma', referencia: '5%', valor: 261.52, tipo: 'desconto' },
+            ];
+            let nextId = 903;
+
+            // Função para formatar moeda
+            const formatCurrency = (value) => {
+                return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            };
+            
+            // Função para renderizar a tabela e os totais
+            function render() {
+                lancamentosBody.innerHTML = '';
+                let totalVencimentos = 0;
+                let totalDescontos = 0;
+
+                lancamentos.forEach(item => {
+                    const row = document.createElement('tr');
+                    row.className = 'border-b border-gray-200 hover:bg-gray-50';
+
+                    const vencimentoValor = item.tipo === 'vencimento' ? item.valor : 0;
+                    const descontoValor = item.tipo === 'desconto' ? item.valor : 0;
+                    
+                    totalVencimentos += vencimentoValor;
+                    totalDescontos += descontoValor;
+                    
+                    row.innerHTML = `
+                        <td class="py-2 px-3 text-gray-600">${item.id}</td>
+                        <td class="py-2 px-3 text-gray-800 font-medium">${item.descricao}</td>
+                        <td class="py-2 px-3 text-right text-gray-600">${item.referencia || 'N/A'}</td>
+                        <td class="py-2 px-3 text-right text-green-700">${vencimentoValor > 0 ? formatCurrency(vencimentoValor) : '-'}</td>
+                        <td class="py-2 px-3 text-right text-red-700">${descontoValor > 0 ? formatCurrency(descontoValor) : '-'}</td>
+                    `;
+                    lancamentosBody.appendChild(row);
+                });
+                
+                const totalLiquido = totalVencimentos - totalDescontos;
+
+                totalVencimentosEl.textContent = formatCurrency(totalVencimentos);
+                totalDescontosEl.textContent = formatCurrency(totalDescontos);
+                totalLiquidoEl.textContent = formatCurrency(totalLiquido);
+            }
+
+            // Evento de submit do formulário
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                
+                const formData = new FormData(form);
+                const novoItem = {
+                    id: nextId++,
+                    descricao: formData.get('descricao'),
+                    referencia: formData.get('referencia'),
+                    valor: parseFloat(formData.get('valor')),
+                    tipo: formData.get('tipo')
+                };
+
+                lancamentos.push(novoItem);
+                render();
+                form.reset();
+                document.getElementById('descricao').focus();
+            });
+
+            // Renderização inicial
+            render();
+        });
+    </script>
+
+</body>
+</html>
